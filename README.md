@@ -59,6 +59,7 @@ Expected output:
 - [Compiler CLI](#compiler-cli)
 - [Installation and Setup](#installation-and-setup)
 - [Ubuntu Setup Guide](docs/UBUNTU_SETUP.md)
+- [Windows Setup Guide](docs/WINDOWS_SETUP.md)
 - [Building and Installing the Compiler](#building-and-installing-the-compiler)
 - [Using TransLang](#using-translang)
 - [Code Generation](#code-generation)
@@ -370,7 +371,9 @@ translang/
 ├── docs/
 │   ├── LANGUAGE_SPEC.md
 │   ├── GRAMMAR.md
-│   └── ARCHITECTURE.md
+│   ├── ARCHITECTURE.md
+│   ├── UBUNTU_SETUP.md
+│   └── WINDOWS_SETUP.md
 │
 ├── build/
 │   └── .gitkeep
@@ -691,6 +694,8 @@ Contains the authoritative language and implementation documentation:
 - `LANGUAGE_SPEC.md`: Syntax and normative language behavior.
 - `GRAMMAR.md`: EBNF grammar.
 - `ARCHITECTURE.md`: Compiler architecture and internal design.
+- `UBUNTU_SETUP.md`: Install and use the `translang` command on Ubuntu.
+- `WINDOWS_SETUP.md`: Install and use the `translang` command on Windows.
 
 ### `build/`
 
@@ -1206,6 +1211,12 @@ clang --version
 ```
 
 On macOS, the `gcc` command may refer to Apple Clang. This is acceptable as a C compilation backend, but document the actual compiler selected.
+
+### Windows
+
+For Windows installation instructions, including installing GCC through MSYS2
+and adding `translang` to your user PATH, see the
+[Windows setup guide](docs/WINDOWS_SETUP.md).
 
 ### Ubuntu
 
