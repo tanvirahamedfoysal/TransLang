@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+build/*
+!build/.gitkeep
+dist/
+*.egg-info/
+*.generated.c
+t.out
+*.out
+*.exe
+.DS_Store
