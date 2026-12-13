@@ -13,7 +13,7 @@ from translang.common.errors import CompilerError
 
 def _argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="tl",
+        prog="translang",
         description="Compile TransLang source files to native executables.",
     )
     parser.add_argument("source", nargs="?", type=Path, help="input .tl source file")

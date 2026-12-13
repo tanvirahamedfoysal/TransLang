@@ -4,7 +4,7 @@
 
 TransLang has its own compiler frontend, implemented in Python. The frontend includes lexical analysis, syntax analysis, abstract syntax tree (AST) construction, semantic analysis, static type checking, and C code generation. Rather than implementing machine-code generation from scratch, TransLang uses an existing C compiler such as GCC or Clang as its native compilation backend.
 
-The goal is to provide a complete programming-language experience in which developers write `.tl` source files, compile them using the `tl` command, and generate native executables.
+The goal is to provide a complete programming-language experience in which developers write `.tl` source files, compile them using the `translang` command, and generate native executables.
 
 The compiler itself runs on Python. The generated programs are compiled to native machine code and do not require Python at runtime, provided the generated C code and any linked runtime support do not depend on Python.
 
@@ -22,7 +22,7 @@ fn main() {
 Compile:
 
 ```bash
-tl hello.tl
+translang hello.tl
 ```
 
 Execute:
@@ -235,7 +235,7 @@ The first implementation can generate C directly from the validated AST. A dedic
 When a user executes:
 
 ```bash
-tl hello.tl
+translang hello.tl
 ```
 
 TransLang performs these operations:
@@ -698,7 +698,7 @@ Contains generated development artifacts, such as temporary C files or local bui
 
 ### `pyproject.toml`
 
-Defines package metadata, Python requirements, dependencies, development tools, and the installed `tl` command.
+Defines package metadata, Python requirements, dependencies, development tools, and the installed `translang` command.
 
 A minimal packaging configuration can use setuptools:
 
@@ -720,7 +720,7 @@ dev = [
 ]
 
 [project.scripts]
-tl = "translang.cli:main"
+translang = "translang.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -1104,12 +1104,12 @@ Functions other than `main` must return a value of their declared type on every 
 
 # Compiler CLI
 
-The compiler executable is named `tl`. It is exposed by the Python package installation configuration.
+The compiler executable is named `translang`. It is exposed by the Python package installation configuration.
 
 ## Basic compilation
 
 ```bash
-tl hello.tl
+translang hello.tl
 ```
 
 Expected behavior:
@@ -1123,7 +1123,7 @@ Expected behavior:
 ## Custom output
 
 ```bash
-tl hello.tl -o hello
+translang hello.tl -o hello
 ```
 
 Produces an executable named `hello`.
@@ -1137,19 +1137,19 @@ Execute:
 ## Select GCC
 
 ```bash
-tl hello.tl --compiler gcc
+translang hello.tl --compiler gcc
 ```
 
 ## Select Clang
 
 ```bash
-tl hello.tl --compiler clang
+translang hello.tl --compiler clang
 ```
 
 ## Generate C without native compilation
 
 ```bash
-tl hello.tl --emit-c
+translang hello.tl --emit-c
 ```
 
 This option generates C source code without producing a native executable. The implementation must define a consistent output filename policy. A useful design is to accept `-o generated.c` with `--emit-c`, and otherwise derive a `.c` filename from the input source.
@@ -1157,13 +1157,13 @@ This option generates C source code without producing a native executable. The i
 ## Version
 
 ```bash
-tl --version
+translang --version
 ```
 
 ## Help
 
 ```bash
-tl --help
+translang --help
 ```
 
 Additional options may be introduced later:
@@ -1209,7 +1209,7 @@ On macOS, the `gcc` command may refer to Apple Clang. This is acceptable as a C 
 
 ### Ubuntu
 
-For full Ubuntu installation instructions, including installing `tl` as a
+For full Ubuntu installation instructions, including installing `translang` as a
 terminal command available from any directory, see the
 [Ubuntu setup guide](docs/UBUNTU_SETUP.md).
 
@@ -1264,7 +1264,7 @@ uv run python -m translang --version
 The installed project command can also be run through:
 
 ```bash
-uv run tl --version
+uv run translang --version
 ```
 
 ---
@@ -1292,7 +1292,7 @@ uv python install 3.14
 uv tool install --python 3.14 .
 ```
 
-This installs `tl` in an isolated environment for the current user. Check
+This installs `translang` in an isolated environment for the current user. Check
 `uv tool dir --bin` and add that directory to PATH if the shell cannot find
 the command. See the [Ubuntu setup guide](docs/UBUNTU_SETUP.md) for a complete
 walkthrough.
@@ -1300,8 +1300,8 @@ walkthrough.
 ## Verify installation
 
 ```bash
-tl --version
-tl --help
+translang --version
+translang --help
 ```
 
 ## Development and test commands
@@ -1598,7 +1598,7 @@ An integration test should:
 Example:
 
 ```bash
-tl examples/hello.tl
+translang examples/hello.tl
 ./t.out
 ```
 

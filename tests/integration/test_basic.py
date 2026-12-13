@@ -1,5 +1,4 @@
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -23,9 +22,9 @@ def test_readme_hello_example_compiles_and_runs(compile_and_run) -> None:
     assert result.stdout == "Hello, TransLang!\n"
 
 
-def test_module_cli_reports_version() -> None:
+def test_console_command_reports_version() -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "translang", "--version"],
+        ["translang", "--version"],
         text=True,
         capture_output=True,
         check=False,

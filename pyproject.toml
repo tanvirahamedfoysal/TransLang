@@ -13,7 +13,7 @@ dependencies = []
 dev = ["pytest"]
 
 [project.scripts]
-tl = "translang.cli:main"
+translang = "translang.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
