@@ -1,0 +1,97 @@
+\chapter{Getting Started}
+\label{ch:getting-started}
+
+To compile a TransLang program, you need the \texttt{translang} command and a
+native C compiler. TransLang requires Python 3.14 or newer to run its compiler;
+the recommended user installation uses \texttt{uv} to manage that Python in an
+isolated tool environment. The generated program is native and does not need
+the compiler's Python environment when it runs.
+
+\section{Install the tools}
+
+The repository provides an Ubuntu guide at
+\texttt{docs/UBUNTU\_SETUP.md} and a Windows guide at
+\texttt{docs/WINDOWS\_SETUP.md}. Those guides include one-command installation
+options and step-by-step instructions. On other systems, install Python 3.14
+or newer, \texttt{uv}, and GCC or Clang, then install TransLang with:
+
+\begin{verbatim}
+uv tool install --python 3.14 git+https://github.com/tanvirahamedfoysal/TransLang.git
+\end{verbatim}
+
+Make sure the \texttt{uv} tool binary directory is on your \texttt{PATH}.
+Verify the installation:
+
+\begin{verbatim}
+translang --version
+translang --help
+gcc --version
+\end{verbatim}
+
+Clang can be used instead of GCC if it is installed and available on
+\texttt{PATH}.
+
+\section{Write and run a first program}
+
+Create a text file named \texttt{hello.tl}:
+
+\begin{lstlisting}
+fn main() {
+    print("Hello, TransLang!");
+}
+\end{lstlisting}
+
+Compile it from the directory containing the file:
+
+\begin{verbatim}
+translang hello.tl
+\end{verbatim}
+
+By default, the compiler writes the executable as \texttt{t.out} in the
+current directory. Run it on Linux or macOS with:
+
+\begin{verbatim}
+./t.out
+\end{verbatim}
+
+On Windows, choose an executable filename with an \texttt{.exe} suffix and
+run it using PowerShell syntax:
+
+\begin{verbatim}
+translang hello.tl -o hello.exe
+.\hello.exe
+\end{verbatim}
+
+The program prints:
+
+\begin{verbatim}
+Hello, TransLang!
+\end{verbatim}
+
+\section{Choose an output name}
+
+The \texttt{-o} option selects the output executable:
+
+\begin{verbatim}
+translang hello.tl -o hello
+./hello
+\end{verbatim}
+
+The source extension is \texttt{.tl}. The output name is independent of that
+extension. You can compile source files from another directory by passing a
+path to the source file and, if desired, a path for the output.
+
+\section{Understand the two toolchains}
+
+There are two distinct tools in this workflow:
+
+\begin{enumerate}
+    \item The TransLang compiler validates and translates the \texttt{.tl}
+          program.
+    \item GCC or Clang compiles the generated C into a native executable.
+\end{enumerate}
+
+An error such as a type mismatch comes from TransLang. A missing compiler or a
+native compilation error comes from the second stage. The distinction helps
+you decide whether to inspect your TransLang program or install/configure the
+native compiler.

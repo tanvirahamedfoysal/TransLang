@@ -1,0 +1,108 @@
+\chapter{Quick Reference}
+\label{app:reference}
+
+This appendix summarizes the implemented syntax. The language specification
+and grammar remain the authoritative references.
+
+\section{Program structure}
+
+\begin{lstlisting}
+fn helper(value: int) -> int {
+    return value + 1;
+}
+
+fn main() {
+    let result: int = helper(41);
+    print(result);
+}
+\end{lstlisting}
+
+A program contains function declarations and exactly one entry point with the
+signature \texttt{fn main()}. Other functions declare a return type and return
+a value on every path.
+
+\section{Declarations and statements}
+
+\begin{lstlisting}
+let count: int = 0;
+const label: string = "items";
+count = count + 1;
+
+if count > 0 {
+    print(label);
+} else {
+    print("empty");
+}
+
+while count < 10 {
+    count = count + 1;
+    if count == 5 {
+        continue;
+    }
+    if count == 8 {
+        break;
+    }
+}
+\end{lstlisting}
+
+Supported statements are declarations, assignment, \texttt{print}, blocks,
+\texttt{if}/\texttt{else}, \texttt{while}, \texttt{break},
+\texttt{continue}, and \texttt{return}.
+
+\section{Types and operators}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Category & Syntax \\
+\midrule
+Types & \texttt{int}, \texttt{float}, \texttt{string}, \texttt{bool} \\
+Arithmetic & \texttt{+ - * /}; integer remainder: \texttt{\%} \\
+Comparison & \texttt{< <= > >= == !=} \\
+Logical & \texttt{\&\& || !} \\
+Conversions & \texttt{int(number)}, \texttt{float(number)} \\
+Output & \texttt{print(value)} \\
+Comment & \texttt{// to end of line} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Binary arithmetic requires operands of the same numeric type. Remainder
+requires integers. Conditions and logical operations require booleans.
+Equality requires operands of the same type.
+
+\section{Command-line reference}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command & Purpose \\
+\midrule
+\texttt{translang file.tl} & Compile to \texttt{t.out} \\
+\texttt{translang file.tl -o app} & Compile to \texttt{app} \\
+\texttt{translang file.tl --compiler clang} & Use Clang \\
+\texttt{translang file.tl --check} & Validate without output \\
+\texttt{translang file.tl --emit-c} & Write generated C only \\
+\texttt{translang --help} & Show CLI usage \\
+\texttt{translang --version} & Show installed version \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{A complete example}
+
+\begin{lstlisting}
+fn rectangle_area(width: float, height: float) -> float {
+    return width * height;
+}
+
+fn main() {
+    let width: int = 5;
+    let height: float = 2.5;
+    let area: float = rectangle_area(float(width), height);
+    print(f"Area: {area}");
+}
+\end{lstlisting}
+
+This example makes the integer-to-float conversion explicit, passes arguments
+that match the function signature, and prints the resulting float.

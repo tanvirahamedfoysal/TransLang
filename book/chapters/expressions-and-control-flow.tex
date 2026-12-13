@@ -1,0 +1,134 @@
+\chapter{Expressions and Control Flow}
+\label{ch:control-flow}
+
+Expressions compute values. Statements organize those expressions into
+program behavior. TransLang checks that an expression's operators are valid
+for their operand types.
+
+\section{Arithmetic and comparisons}
+
+The arithmetic operators are \texttt{+}, \texttt{-}, \texttt{*}, and
+\texttt{/}. The remainder operator \texttt{\%} accepts only integers.
+Arithmetic operands must have the same numeric type:
+
+\begin{lstlisting}
+fn main() {
+    let width: int = 8;
+    let height: int = 5;
+    let area: int = width * height;
+    let ratio: float = float(width) / float(height);
+    print(area);
+    print(ratio);
+}
+\end{lstlisting}
+
+Integer division truncates toward zero. Integer remainder has the sign of the
+dividend. Float division by zero is a runtime error.
+
+The comparison operators \texttt{<}, \texttt{<=}, \texttt{>}, and
+\texttt{>=} compare matching numeric types and produce booleans. Equality
+operators \texttt{==} and \texttt{!=} compare values of the same type.
+String equality compares string contents.
+
+\section{Operator precedence}
+
+Operators with higher precedence bind more tightly. Use parentheses when they
+make the intended grouping clearer.
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Level & Operators & Associativity \\
+\midrule
+Highest & Calls, parentheses & Left to right \\
+ & Unary \texttt{!}, unary \texttt{-} & Right to left \\
+ & \texttt{*}, \texttt{/}, \texttt{\%} & Left to right \\
+ & \texttt{+}, \texttt{-} & Left to right \\
+ & \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=} & Left to right \\
+ & \texttt{==}, \texttt{!=} & Left to right \\
+ & \texttt{\&\&} & Left to right \\
+Lowest & \texttt{||} & Left to right \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Boolean logic}
+
+The logical operators \texttt{\&\&}, \texttt{||}, and \texttt{!} work with
+booleans. Both operands of a logical expression must be \texttt{bool}. The
+binary operators short-circuit: the right operand of \texttt{false \&\& x} is
+not evaluated, and the right operand of \texttt{true || x} is not evaluated.
+
+\begin{lstlisting}
+fn main() {
+    let has_ticket: bool = true;
+    let old_enough: bool = false;
+    if has_ticket && old_enough {
+        print("Enter");
+    } else {
+        print("Not yet");
+    }
+}
+\end{lstlisting}
+
+Conditions in \texttt{if} and \texttt{while} must be booleans. TransLang does
+not treat zero as false or non-empty strings as true.
+
+\section{Conditional execution}
+
+An \texttt{if} statement optionally has an \texttt{else} block:
+
+\begin{lstlisting}
+fn main() {
+    let temperature: int = 24;
+    if temperature > 30 {
+        print("Warm");
+    } else {
+        print("Comfortable");
+    }
+}
+\end{lstlisting}
+
+Braces are required around each branch. The branches introduce lexical blocks,
+so declarations inside them are local to those blocks.
+
+\section{Loops}
+
+A \texttt{while} loop repeats its block while its condition is true:
+
+\begin{lstlisting}
+fn main() {
+    let index: int = 0;
+    while index < 5 {
+        print(index);
+        index = index + 1;
+    }
+}
+\end{lstlisting}
+
+\texttt{break} exits the nearest enclosing loop. \texttt{continue} skips to
+the next iteration. Both statements are valid only inside a loop.
+
+\begin{lstlisting}
+fn main() {
+    let index: int = 0;
+    while index < 6 {
+        index = index + 1;
+        if index == 3 {
+            continue;
+        }
+        if index == 5 {
+            break;
+        }
+        print(index);
+    }
+}
+\end{lstlisting}
+
+\section{Arithmetic safety}
+
+Checked integer arithmetic reports runtime errors for signed overflow,
+division or remainder by zero, \texttt{INT64\_MIN / -1}, and negating
+\texttt{INT64\_MIN}. Floating-point arithmetic otherwise follows the host
+C implementation's binary64 behavior, except float division by zero is
+reported as a runtime error.

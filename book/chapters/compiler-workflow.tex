@@ -1,0 +1,102 @@
+\chapter{The Compiler Workflow}
+\label{ch:compiler}
+
+The \texttt{translang} executable is the main interface to the compiler. It
+accepts one \texttt{.tl} source file, validates it, and either checks it,
+writes generated C, or invokes a native compiler to produce an executable.
+
+\section{The usual compile command}
+
+\begin{verbatim}
+translang hello.tl
+\end{verbatim}
+
+Unless an output path is supplied, the executable is written to
+\texttt{t.out} in the current working directory. To name it explicitly:
+
+\begin{verbatim}
+translang hello.tl -o hello
+\end{verbatim}
+
+Use GCC by default, or select Clang:
+
+\begin{verbatim}
+translang hello.tl --compiler gcc
+translang hello.tl --compiler clang
+\end{verbatim}
+
+The selected native compiler must be installed and discoverable on
+\texttt{PATH}.
+
+\section{Check without producing an executable}
+
+Use \texttt{--check} to run the TransLang frontend and semantic analysis
+without writing generated C or an executable:
+
+\begin{verbatim}
+translang hello.tl --check
+\end{verbatim}
+
+The CLI reports that the source is valid if the check succeeds. This is useful
+while editing a program or validating it in a script.
+
+\section{Inspect generated C}
+
+Use \texttt{--emit-c} to write the generated C source without invoking GCC or
+Clang:
+
+\begin{verbatim}
+translang hello.tl --emit-c
+translang hello.tl --emit-c -o generated.c
+\end{verbatim}
+
+When no output path is given, the generated source is named
+\texttt{hello.generated.c}. This option can help you understand how a language
+construct is lowered or diagnose a native compiler issue. Generated C is an
+implementation artifact; it is not the language source.
+
+\section{Help and version}
+
+\begin{verbatim}
+translang --help
+translang --version
+\end{verbatim}
+
+The current CLI accepts one source file and the options \texttt{-o}/
+\texttt{--output}, \texttt{--compiler}, \texttt{--emit-c}, \texttt{--check},
+and \texttt{--version}. The check-only mode cannot be combined with an output
+path. \texttt{--check} and \texttt{--emit-c} cannot be used together.
+
+\section{Read diagnostics in order}
+
+A source-level diagnostic includes the file name, line, column, category,
+message, source line, and a caret marking the location. For example:
+
+\begin{verbatim}
+example.tl:2:19: type error: initializer for 'amount' has type string; expected int
+    let amount: int = "many";
+                      ^
+\end{verbatim}
+
+Start with the first TransLang error and fix it before investigating later
+messages. A TransLang syntax or type error prevents code generation. If the
+frontend succeeds but GCC or Clang fails, use the native compiler output to
+locate the issue; \texttt{--emit-c} can help inspect the generated C.
+
+\section{Upgrade or uninstall}
+
+An installed TransLang tool does not update automatically. To reinstall the
+latest version from the repository's default branch:
+
+\begin{verbatim}
+uv tool install --force --python 3.14 git+https://github.com/tanvirahamedfoysal/TransLang.git
+\end{verbatim}
+
+Remove the user-level tool environment with:
+
+\begin{verbatim}
+uv tool uninstall translang
+\end{verbatim}
+
+The operating-system setup guides describe platform-specific PATH and
+prerequisite details.

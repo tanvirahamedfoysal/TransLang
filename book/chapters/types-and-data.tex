@@ -1,0 +1,142 @@
+\chapter{Types and Data}
+\label{ch:types}
+
+Every TransLang value has a type. Type annotations are written in declarations
+and function signatures, and the compiler checks that operations use compatible
+types.
+
+\section{The four primitive types}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Type & Values & Typical use \\
+\midrule
+\texttt{int} & Signed 64-bit whole numbers & Counts and indexes \\
+\texttt{float} & Double-precision numbers & Fractional quantities \\
+\texttt{string} & Immutable text & Names and messages \\
+\texttt{bool} & \texttt{true} or \texttt{false} & Decisions \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Examples of literals include \texttt{42}, \texttt{2.5}, \texttt{"hello"},
+\texttt{true}, and \texttt{false}. Integer literals outside the signed 64-bit
+range are rejected.
+
+\section{Variables and constants}
+
+Use \texttt{let} for a mutable variable and \texttt{const} for a value that
+cannot be reassigned. Both forms require a type annotation and an initializer:
+
+\begin{lstlisting}
+fn main() {
+    let score: float = 95.5;
+    let attempts: int = 1;
+    const passing: bool = true;
+
+    attempts = attempts + 1;
+    print(score);
+    print(passing);
+}
+\end{lstlisting}
+
+Reassigning \texttt{passing} is a compile-time error. A declaration is visible
+from its declaration to the end of its lexical scope. Two declarations with
+the same name in one scope are an error; an inner block may shadow a name from
+an outer scope.
+
+\section{Explicit numeric conversions}
+
+TransLang does not silently convert between \texttt{int} and \texttt{float}.
+Use the conversion functions explicitly:
+
+\begin{lstlisting}
+fn main() {
+    let items: int = 7;
+    let measured: float = float(items);
+    let rounded_down: int = int(3.9);
+    let toward_zero: int = int(-3.9);
+
+    print(measured);
+    print(rounded_down);
+    print(toward_zero);
+}
+\end{lstlisting}
+
+The output is:
+
+\begin{verbatim}
+7
+3
+-3
+\end{verbatim}
+
+\texttt{int(value)} accepts an integer or float. A float is truncated toward
+zero, not rounded to the nearest integer. Conversion fails at runtime if the
+float is non-finite or its truncated value is outside the signed 64-bit
+integer range. \texttt{float(value)} accepts an integer or float. Converting
+large integers follows binary64 precision and may lose exactness.
+
+Conversions do not happen implicitly in assignments, function arguments,
+returns, or arithmetic. For example, adding an \texttt{int} directly to a
+\texttt{float} is a type error; convert one operand first.
+
+\section{Printing values}
+
+\texttt{print} takes exactly one value and writes it followed by a newline.
+Integers print in base ten, booleans as lowercase \texttt{true} or
+\texttt{false}, strings without quotation marks, and floats using the
+underlying C implementation's \texttt{\%.17g} representation.
+
+\begin{lstlisting}
+fn main() {
+    print(17);
+    print(2.5);
+    print("ready");
+    print(false);
+}
+\end{lstlisting}
+
+\section{Formatted strings}
+
+An \texttt{f"} string inserts expressions surrounded by braces:
+
+\begin{lstlisting}
+fn main() {
+    let name: string = "TransLang";
+    let count: int = 3;
+    print(f"{name} has {count} examples.");
+    print(f"Literal braces: {{ and }}");
+}
+\end{lstlisting}
+
+An interpolation can contain an expression of any primitive type. Its value
+is rendered as if printed, without an extra newline. Interpolations are
+evaluated once, from left to right. Two opening braces or two closing braces
+produce a literal brace. A single unmatched brace is a syntax error.
+
+This is deliberately smaller than Python's f-string syntax. Format
+specifications such as \texttt{:.2f}, conversion flags such as \texttt{!r},
+and nested formatted strings are not supported.
+
+\section{String escapes and comments}
+
+Quoted strings support these escapes:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Escape & Meaning \\
+\midrule
+\texttt{\textbackslash"} & A quotation mark \\
+\texttt{\textbackslash\textbackslash} & A backslash \\
+\texttt{\textbackslash n} & Newline \\
+\texttt{\textbackslash r} & Carriage return \\
+\texttt{\textbackslash t} & Tab \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A newline cannot appear literally inside a quoted string. Line comments begin
+with \texttt{//} and continue to the end of the line.

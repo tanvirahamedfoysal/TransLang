@@ -1,0 +1,70 @@
+\chapter{Meet TransLang}
+\label{ch:introduction}
+
+TransLang is a small compiled language designed around a readable syntax,
+explicit types, and a straightforward path from source code to a native
+executable. Programs are stored in files ending in \texttt{.tl}.
+
+\section{A first look}
+
+Here is a complete program:
+
+\begin{lstlisting}
+fn main() {
+    let first: int = 10;
+    let second: int = 20;
+    print(first + second);
+}
+\end{lstlisting}
+
+The program declares an entry-point function named \texttt{main}, creates two
+integer variables, adds them, and prints the result. The output is:
+
+\begin{verbatim}
+30
+\end{verbatim}
+
+The semicolons end declarations and statements. Braces mark function and
+control-flow blocks. The type annotation after each variable name describes
+the kind of value it stores.
+
+\section{How compilation works}
+
+The TransLang compiler performs the language-specific work: it reads the
+source, tokenizes and parses it, checks types and scopes, then generates C.
+GCC or Clang compiles that C into a native executable.
+
+\begin{verbatim}
+hello.tl -> TransLang frontend -> generated C -> GCC or Clang -> executable
+\end{verbatim}
+
+You write TransLang, not C. Generated C is an intermediate representation used
+by the compiler. A compiled program does not require Python at runtime; it
+does, however, need the platform's native runtime libraries as appropriate.
+
+\section{The shape of the language}
+
+The initial language focuses on a procedural core:
+
+\begin{itemize}
+    \item Four primitive value types: \texttt{int}, \texttt{float},
+          \texttt{string}, and \texttt{bool}.
+    \item Mutable variables, immutable constants, and lexical block scope.
+    \item Arithmetic, comparisons, equality, and short-circuit logical
+          operators.
+    \item \texttt{if}/\texttt{else}, \texttt{while}, \texttt{break}, and
+          \texttt{continue}.
+    \item Functions with typed parameters and typed return values.
+    \item \texttt{print} and interpolation-only formatted strings.
+\end{itemize}
+
+TransLang is statically typed. The compiler rejects many mistakes before
+native code is produced, including assigning a string to an integer variable
+or using an integer as a condition.
+
+\section{What this book covers}
+
+The next chapter gets the compiler installed and runs a first program. Later
+chapters describe data and conversions, expressions and control flow, function
+design, command-line options, and the current boundaries of the implementation.
+The appendix collects a compact syntax and command reference.

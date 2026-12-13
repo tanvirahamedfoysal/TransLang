@@ -1,0 +1,84 @@
+\chapter{Implementation and Current Limits}
+\label{ch:implementation}
+
+Understanding the compiler's stages helps explain what a successful compile
+means and where an error originates. This chapter describes the current
+implementation, not a promise that every future version will use the same
+internal architecture.
+
+\section{The compilation stages}
+
+The compiler reads a source file and passes it through these stages:
+
+\begin{enumerate}
+    \item The lexer converts characters into tokens and tracks source
+          locations.
+    \item The parser checks the syntax and builds an abstract syntax tree.
+    \item Semantic analysis resolves names, checks scopes and types, and
+          verifies language rules.
+    \item The code generator translates the validated tree into C.
+    \item GCC or Clang compiles the C together with the TransLang runtime
+          support into a native executable.
+\end{enumerate}
+
+The frontend stages are implemented in Python. Errors in the first three
+stages are TransLang compiler diagnostics. The final stage is an external
+process; its errors are native compiler diagnostics.
+
+\section{Types and generated representation}
+
+The current backend maps \texttt{int} to signed 64-bit C integers,
+\texttt{float} to C \texttt{double}, \texttt{string} to a pointer to constant
+characters, and \texttt{bool} to C \texttt{bool}. Generated code uses runtime
+helpers where needed for checked integer operations, formatting, and
+conversion behavior.
+
+This mapping is useful for understanding interoperability and numeric
+behavior, but the language contract is the TransLang specification, not every
+detail of the generated C. Programs should be written against TransLang's
+documented types and operators.
+
+\section{Runtime failures}
+
+Static checking catches invalid types and many invalid constructs before the
+native compiler runs. Some errors depend on runtime values and are reported
+while the compiled program runs. Examples include:
+
+\begin{itemize}
+    \item Signed integer overflow.
+    \item Integer division or remainder by zero.
+    \item The signed minimum integer divided by negative one.
+    \item Negating the signed minimum integer.
+    \item Float division by zero.
+    \item Converting a non-finite or out-of-range float to \texttt{int}.
+\end{itemize}
+
+Other floating-point operations use the host C implementation's binary64
+behavior. Integer-to-float conversion may round values that cannot be
+represented exactly as a binary64 number.
+
+\section{Current language boundaries}
+
+The current language intentionally has a small surface area. It does not
+provide arrays, user-defined types, modules, closures, classes, exceptions,
+input operations, or a general-purpose standard library. The current language
+does not include an implicit numeric conversion system.
+
+Formatted strings support expressions inside braces and escaped literal
+braces. They do not support Python format specifications, conversion flags,
+or nested formatted strings. Do not rely on Python syntax or behavior unless
+it is explicitly documented as a TransLang feature.
+
+The compiler currently requires a C compiler backend. GCC is the default;
+Clang can be selected with \texttt{--compiler clang}. The compiler frontend
+itself is implemented in Python, but users do not need Python to run a
+successfully generated native executable.
+
+\section{Working with a small language}
+
+A small set of explicit rules can be an advantage: types are visible, numeric
+conversion is deliberate, and each compilation stage has a focused
+responsibility. When a needed feature is missing, prefer a clear helper
+function or a different program design over assuming a feature from another
+language exists. Consult the current specification before depending on an
+edge case.

@@ -1,0 +1,126 @@
+\documentclass[11pt,oneside,openany]{book}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\definecolor{tlblue}{HTML}{245A81}
+\definecolor{tlgray}{HTML}{5C6370}
+\definecolor{tlgreen}{HTML}{39734D}
+\definecolor{tlbackground}{HTML}{F5F7FA}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=tlblue,
+    urlcolor=tlblue,
+    pdftitle={The TransLang Programming Language},
+    pdfauthor={TransLang Project},
+    pdfsubject={An introduction to TransLang and its compiler}
+}
+
+\lstdefinelanguage{TransLang}{
+    sensitive=true,
+    morekeywords={fn,let,const,int,float,string,bool,if,else,while,break,continue,return,true,false},
+    morekeywords=[2]{print},
+    morecomment=[l]{//},
+    morestring=[b]"
+}
+
+\lstdefinestyle{tlcode}{
+    language=TransLang,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{tlblue}\bfseries,
+    keywordstyle=[2]\color{tlgreen}\bfseries,
+    commentstyle=\color{tlgray}\itshape,
+    stringstyle=\color{tlgreen},
+    backgroundcolor=\color{tlbackground},
+    frame=single,
+    rulecolor=\color{tlbackground},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=4,
+    xleftmargin=0.5em,
+    xrightmargin=0.5em,
+    aboveskip=1em,
+    belowskip=1em
+}
+\lstset{style=tlcode}
+
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\title{\Huge\bfseries The TransLang Programming Language\\[0.6em]
+       \Large A Practical Introduction}
+\author{The TransLang Project}
+\date{Language edition 0.1}
+
+\begin{document}
+
+\frontmatter
+\maketitle
+
+\chapter*{About This Book}
+\addcontentsline{toc}{chapter}{About This Book}
+
+TransLang is a small, statically typed programming language with a native
+compilation workflow. This book is a hands-on introduction to the language as
+it is implemented in the TransLang project. It starts with a working program
+and gradually introduces types, expressions, control flow, functions, and the
+compiler command line.
+
+The compiler frontend is written in Python. It translates TransLang source to
+C and delegates native compilation to GCC or Clang. That implementation detail
+does not make TransLang source Python or C: the syntax and rules described here
+belong to TransLang.
+
+The language is intentionally compact. Where a feature is not implemented,
+this book says so rather than suggesting that familiar syntax is supported.
+In particular, TransLang formatted strings provide interpolation, not the
+complete Python f-string feature set.
+
+Examples are written for the current 0.1 language. The repository's
+\texttt{docs/LANGUAGE\_SPEC.md} is the normative description when a concise
+reference is needed; the grammar is in
+\texttt{docs/GRAMMAR.md}.
+
+\tableofcontents
+
+\mainmatter
+\input{chapters/introduction}
+\input{chapters/getting-started}
+\input{chapters/types-and-data}
+\input{chapters/expressions-and-control-flow}
+\input{chapters/functions}
+\input{chapters/compiler-workflow}
+\input{chapters/implementation-and-limits}
+
+\appendix
+\input{chapters/reference}
+
+\backmatter
+\chapter*{Further Reading}
+\addcontentsline{toc}{chapter}{Further Reading}
+
+\begin{itemize}
+    \item TransLang language specification:
+          \url{https://github.com/tanvirahamedfoysal/TransLang/blob/main/docs/LANGUAGE_SPEC.md}
+    \item TransLang grammar:
+          \url{https://github.com/tanvirahamedfoysal/TransLang/blob/main/docs/GRAMMAR.md}
+    \item Ubuntu installation guide:
+          \url{https://github.com/tanvirahamedfoysal/TransLang/blob/main/docs/UBUNTU_SETUP.md}
+    \item Windows installation guide:
+          \url{https://github.com/tanvirahamedfoysal/TransLang/blob/main/docs/WINDOWS_SETUP.md}
+\end{itemize}
+
+\end{document}

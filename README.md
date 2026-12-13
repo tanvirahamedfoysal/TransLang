@@ -60,6 +60,7 @@ Expected output:
 - [Installation and Setup](#installation-and-setup)
 - [Ubuntu Setup Guide](docs/UBUNTU_SETUP.md)
 - [Windows Setup Guide](docs/WINDOWS_SETUP.md)
+- [TransLang Book (LaTeX)](book/README.md)
 - [Building and Installing the Compiler](#building-and-installing-the-compiler)
 - [Using TransLang](#using-translang)
 - [Code Generation](#code-generation)
@@ -374,6 +375,19 @@ translang/
 │   ├── ARCHITECTURE.md
 │   ├── UBUNTU_SETUP.md
 │   └── WINDOWS_SETUP.md
+│
+├── book/
+│   ├── main.tex
+│   ├── README.md
+│   └── chapters/
+│       ├── introduction.tex
+│       ├── getting-started.tex
+│       ├── types-and-data.tex
+│       ├── expressions-and-control-flow.tex
+│       ├── functions.tex
+│       ├── compiler-workflow.tex
+│       ├── implementation-and-limits.tex
+│       └── reference.tex
 │
 ├── build/
 │   └── .gitkeep
@@ -696,6 +710,12 @@ Contains the authoritative language and implementation documentation:
 - `ARCHITECTURE.md`: Compiler architecture and internal design.
 - `UBUNTU_SETUP.md`: Install and use the `translang` command on Ubuntu.
 - `WINDOWS_SETUP.md`: Install and use the `translang` command on Windows.
+
+### `book/`
+
+Contains the LaTeX source for the TransLang programming-language book. Its
+chapters introduce the language, explain its current syntax and semantics, and
+document the compiler workflow. See `book/README.md` for build instructions.
 
 ### `build/`
 

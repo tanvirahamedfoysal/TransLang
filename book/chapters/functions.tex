@@ -1,0 +1,102 @@
+\chapter{Functions}
+\label{ch:functions}
+
+Functions divide a program into named, reusable operations. A function
+declaration begins with \texttt{fn}; each parameter has a name and a type.
+Functions other than the entry point declare a return type after \texttt{->}.
+
+\section{Declare and call a function}
+
+\begin{lstlisting}
+fn add(left: int, right: int) -> int {
+    return left + right;
+}
+
+fn main() {
+    let total: int = add(10, 20);
+    print(total);
+}
+\end{lstlisting}
+
+The compiler checks the number and types of arguments at each call. There are
+no implicit conversions between numeric types, so an \texttt{int} parameter
+requires an integer argument.
+
+\section{Return values}
+
+Every non-entry function must declare one of the four value types and return a
+value of that type. A function that may finish without returning its declared
+type is rejected. For example, returning from both branches makes the
+following structure clear:
+
+\begin{lstlisting}
+fn absolute(value: int) -> int {
+    if value < 0 {
+        return -value;
+    } else {
+        return value;
+    }
+}
+\end{lstlisting}
+
+The entry point has exactly this form:
+
+\begin{lstlisting}
+fn main() {
+    print("Program begins here.");
+}
+\end{lstlisting}
+
+\texttt{main} takes no parameters and has no return type. It cannot be called
+as an ordinary function, and a \texttt{return} statement is not allowed in it.
+Functions without return values are not supported.
+
+\section{Forward calls and evaluation}
+
+Function signatures are registered before function bodies are analyzed. A
+function can therefore call another function that appears later in the file.
+Arguments are evaluated in source order.
+
+\begin{lstlisting}
+fn main() {
+    print(combine(mark(1), mark(2)));
+}
+
+fn mark(value: int) -> int {
+    print(value);
+    return value;
+}
+
+fn combine(left: int, right: int) -> int {
+    return left * 10 + right;
+}
+\end{lstlisting}
+
+The output is \texttt{1}, then \texttt{2}, then \texttt{12}, each on its own
+line. This illustrates both source-order argument evaluation and the returned
+value.
+
+\section{Scope and parameters}
+
+Function parameters are visible throughout the function body. Local
+declarations are visible from their declaration to the end of their block.
+Each function has its own scope, and a nested block may introduce a new scope.
+Duplicate parameter names and duplicate declarations in the same scope are
+errors.
+
+\section{A small complete program}
+
+This example combines a helper function, a typed parameter, a local variable,
+and formatted output:
+
+\begin{lstlisting}
+fn square(value: int) -> int {
+    return value * value;
+}
+
+fn main() {
+    let number: int = 12;
+    let result: int = square(number);
+    print(f"The square of {number} is {result}.");
+}
+\end{lstlisting}

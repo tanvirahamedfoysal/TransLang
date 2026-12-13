@@ -11,4 +11,11 @@ dist/
 t.out
 *.out
 *.exe
+book/*.aux
+book/*.fdb_latexmk
+book/*.fls
+book/*.log
+book/*.pdf
+book/*.synctex.gz
+book/*.toc
 .DS_Store
