@@ -6,7 +6,9 @@ TransLang provides its own language frontend, including lexical analysis, syntax
 
 The ultimate goal is to provide a complete programming language experience in which developers can write `.tl` source files, compile them using the `tl` command, and generate native executables.
 
-```rust
+The repository currently contains the language documentation and conformance fixtures, but not a compiler implementation. The syntax and behavior below define the intended language; the `.tl` examples cannot yet be compiled here.
+
+```
 fn main() {
     let x: int = 10;
     let y: int = 20;
@@ -45,6 +47,8 @@ Expected output:
 - [Project Structure](#project-structure)
 - [Language Specification](#language-specification)
 - [Data Types](#data-types)
+- [Numeric Conversions](#numeric-conversions)
+- [Formatted Strings](#formatted-strings)
 - [Variables and Constants](#variables-and-constants)
 - [Operators](#operators)
 - [Control Flow](#control-flow)
@@ -154,7 +158,7 @@ It is responsible for:
                          v
                 +------------------+
                 |      Lexer       |
-                |  Lexical Analysis|
+                | Lexical Analysis |
                 +------------------+
                          |
                          v
@@ -166,7 +170,7 @@ It is responsible for:
                          v
                 +------------------+
                 |       AST        |
-                | Abstract Syntax  |
+                |  Abstract Syntax |
                 |       Tree       |
                 +------------------+
                          |
@@ -179,14 +183,14 @@ It is responsible for:
                          |
                          v
                 +------------------+
-                |   C Code Generator|
+                | C Code Generator |
                 +------------------+
                          |
                          v
-                +------------------+
-                | Generated C Code |
-                | translang_generated.c
-                +------------------+
+              +----------------------+
+              | Generated C Code     |
+              | translang_generated.c|
+              +----------------------+
                          |
                          v
               +-----------------------+
@@ -195,7 +199,7 @@ It is responsible for:
               | C Compilation         |
               | Assembly Generation   |
               | Object Generation     |
-              | Linking                |
+              | Linking               |
               +-----------------------+
                          |
                          v
@@ -331,12 +335,17 @@ translang/
 │   │   ├── test_statements.c
 │   │   └── test_functions.c
 │   │
-│   └── integration/
-│       ├── test_basic.tl
-│       ├── test_variables.tl
-│       ├── test_conditions.tl
-│       ├── test_loops.tl
-│       └── test_functions.tl
+│   ├── integration/
+│   │   ├── test_basic.tl
+│   │   ├── test_variables.tl
+│   │   ├── test_conditions.tl
+│   │   ├── test_loops.tl
+│   │   └── test_functions.tl
+│   └── spec/
+│       ├── formatted_strings.tl
+│       ├── formatted_strings.expected
+│       ├── numeric_conversions.tl
+│       └── numeric_conversions.expected
 │
 ├── examples/
 │   ├── hello.tl
@@ -344,7 +353,8 @@ translang/
 │   ├── operators.tl
 │   ├── conditions.tl
 │   ├── loops.tl
-│   └── functions.tl
+│   ├── functions.tl
+│   └── formatted_strings.tl
 │
 ├── docs/
 │   ├── LANGUAGE_SPEC.md
@@ -603,12 +613,15 @@ Tests are separated by compiler stage so that failures can be isolated.
 - `semantic/`: Types, scopes, and symbol resolution.
 - `codegen/`: Correct C source generation.
 - `integration/`: Complete compilation and execution.
+- `spec/`: TransLang conformance fixtures and their expected output. These document behavior but are not executable tests until a compiler and test runner are added.
 
 ### `examples/`
 
 Contains valid TransLang programs demonstrating language features.
 
 These examples should also be usable as manual integration tests.
+
+`examples/formatted_strings.tl` demonstrates formatted strings and explicit numeric conversions.
 
 ### `docs/`
 
@@ -638,7 +651,7 @@ The initial TransLang language specification focuses on a statically typed proce
 
 Every executable TransLang program must contain exactly one entry-point function:
 
-```rust
+```
 fn main() {
     print("Hello, TransLang!");
 }
@@ -646,7 +659,7 @@ fn main() {
 
 The entry point is:
 
-```rust
+```
 fn main()
 ```
 
@@ -667,7 +680,7 @@ The initial version supports four primitive types.
 
 Example:
 
-```rust
+```
 fn main() {
     let age: int = 22;
     let height: float = 5.8;
@@ -681,19 +694,44 @@ fn main() {
 }
 ```
 
+## Numeric Conversions
+
+Numeric conversions are explicit; TransLang does not silently convert between `int` and `float`. Use the type-named conversion expressions:
+
+```
+fn main() {
+    let count: int = 7;
+    let widened: float = float(count);
+    let truncated: int = int(3.9);
+
+    print(widened);
+    print(truncated);
+}
+```
+
+Conversion rules:
+
+- `float(integer)` converts an `int` to a `float`. Since `float` is a 64-bit floating-point value, large integers may lose precision.
+- `int(number)` accepts an `int` or `float`. Converting a `float` truncates toward zero (`int(-3.9)` is `-3`).
+- A float-to-int conversion must produce a value representable by the signed 64-bit `int` type. A non-finite or out-of-range value reports a runtime conversion error.
+- Other argument types, including `bool` and `string`, are rejected.
+- Assignments, function arguments, returns, and mixed-type arithmetic do not insert implicit numeric conversions. Convert explicitly where needed, for example `float(count) + rate`.
+
+The normative conversion rules are also documented in [`docs/LANGUAGE_SPEC.md`](docs/LANGUAGE_SPEC.md).
+
 ## 3. Variables
 
 Variables are declared using `let`.
 
 Syntax:
 
-```rust
+```
 let variable_name: type = expression;
 ```
 
 Example:
 
-```rust
+```
 fn main() {
     let age: int = 22;
     let score: float = 95.5;
@@ -719,13 +757,13 @@ Constants are declared using `const`.
 
 Syntax:
 
-```rust
+```
 const constant_name: type = expression;
 ```
 
 Example:
 
-```rust
+```
 fn main() {
     const pi: float = 3.14159;
     const maximum: int = 100;
@@ -776,7 +814,7 @@ Constants cannot be reassigned.
 
 Example:
 
-```rust
+```
 fn main() {
     let a: int = 10;
     let b: int = 20;
@@ -814,7 +852,7 @@ Parentheses can explicitly control evaluation order.
 
 The initial output function is `print()`.
 
-```rust
+```
 fn main() {
     print("Hello World");
     print(100);
@@ -827,11 +865,28 @@ Each call prints its value followed by a newline.
 
 The initial implementation accepts exactly one argument.
 
+## Formatted Strings
+
+An `f` prefix enables interpolation inside a string literal:
+
+```
+fn main() {
+    let name: string = "TransLang";
+    let count: int = 3;
+
+    print(f"{name} has {count} features.");
+}
+```
+
+Each `{expression}` is evaluated once, from left to right, and replaced with that value's text. Interpolations accept expressions of type `int`, `float`, `bool`, or `string`; their text uses the same representation as `print`. Use `{{` and `}}` to include literal braces. An unmatched brace is a syntax error.
+
+This initial feature is interpolation only. Python format specifications (such as `:.2f`) and conversion flags (such as `!r`) are not supported. See [`docs/GRAMMAR.md`](docs/GRAMMAR.md) for the grammar and [`docs/LANGUAGE_SPEC.md`](docs/LANGUAGE_SPEC.md) for the rules.
+
 ## 8. Conditional Statements
 
 ### If
 
-```rust
+```
 fn main() {
     let age: int = 22;
 
@@ -843,7 +898,7 @@ fn main() {
 
 ### If-Else
 
-```rust
+```
 fn main() {
     let age: int = 16;
 
@@ -861,7 +916,7 @@ Conditions must evaluate to `bool`.
 
 The initial loop construct is `while`.
 
-```rust
+```
 fn main() {
     let i: int = 0;
 
@@ -874,7 +929,7 @@ fn main() {
 
 Loop-control statements:
 
-```rust
+```
 break;
 continue;
 ```
@@ -887,7 +942,7 @@ Functions are declared using `fn`.
 
 Syntax:
 
-```rust
+```
 fn function_name(parameter: type) -> return_type {
     // Function body
 }
@@ -895,7 +950,7 @@ fn function_name(parameter: type) -> return_type {
 
 Example:
 
-```rust
+```
 fn add(a: int, b: int) -> int {
     return a + b;
 }
@@ -1115,7 +1170,7 @@ The initial generated code targets standard C11.
 
 TransLang:
 
-```rust
+```
 fn main() {
     let x: int = 10;
     print(x);
@@ -1143,7 +1198,7 @@ int main(void) {
 
 TransLang:
 
-```rust
+```
 fn main() {
     let age: int = 22;
 
@@ -1180,7 +1235,7 @@ int main(void) {
 
 TransLang:
 
-```rust
+```
 fn add(a: int, b: int) -> int {
     return a + b;
 }
@@ -1319,6 +1374,9 @@ Test:
 - Constant reassignment.
 - Function argument validation.
 - Return type validation.
+- Numeric conversion argument types and float-to-int range checks.
+- Rejection of implicit `int`/`float` conversions.
+- Formatted-string interpolation types and malformed braces.
 - Invalid loop-control statements.
 
 ## 4. Code generation tests
@@ -1487,6 +1545,8 @@ The following features are outside the initial implementation scope:
 - Direct LLVM IR generation.
 
 These features may be introduced in later versions after the core language and compilation pipeline are stable.
+
+Formatted strings currently support interpolation only; Python-style format specifications and conversion flags are intentionally outside this feature's scope.
 
 ---
 
