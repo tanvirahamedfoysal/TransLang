@@ -32,4 +32,5 @@ latexmk -C
 The book describes the language as it is implemented in this repository. For
 normative details, see `../docs/LANGUAGE_SPEC.md` and `../docs/GRAMMAR.md`.
 Installation steps for specific operating systems are in
-`../docs/UBUNTU_SETUP.md` and `../docs/WINDOWS_SETUP.md`.
+`../docs/UBUNTU_SETUP.md`, `../docs/MACOS_SETUP.md`, and
+`../docs/WINDOWS_SETUP.md`.

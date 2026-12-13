@@ -59,6 +59,7 @@ Expected output:
 - [Compiler CLI](#compiler-cli)
 - [Installation and Setup](#installation-and-setup)
 - [Ubuntu Setup Guide](docs/UBUNTU_SETUP.md)
+- [macOS Setup Guide](docs/MACOS_SETUP.md)
 - [Windows Setup Guide](docs/WINDOWS_SETUP.md)
 - [TransLang Book (LaTeX)](book/README.md)
 - [Building and Installing the Compiler](#building-and-installing-the-compiler)
@@ -1231,6 +1232,9 @@ clang --version
 ```
 
 On macOS, the `gcc` command may refer to Apple Clang. This is acceptable as a C compilation backend, but document the actual compiler selected.
+
+For a complete macOS installation, PATH setup, upgrade, and troubleshooting guide,
+see the [macOS setup guide](docs/MACOS_SETUP.md).
 
 ### Windows
 

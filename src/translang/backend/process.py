@@ -2,9 +2,16 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from translang.common.errors import NativeCompilerError
+
+
+def default_native_compiler() -> str:
+    if sys.platform == "darwin":
+        return "clang"
+    return "gcc"
 
 
 def run_native_compiler(

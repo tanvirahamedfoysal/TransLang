@@ -4,11 +4,22 @@ from unittest.mock import patch
 import pytest
 
 from translang.backend.compiler import compile_file
+from translang.backend.process import default_native_compiler
 from translang.common.errors import (
     CompilerError,
     NativeCompilerError,
     SemanticError,
 )
+
+
+@patch("translang.backend.process.sys.platform", "darwin")
+def test_macos_uses_clang_by_default() -> None:
+    assert default_native_compiler() == "clang"
+
+
+@patch("translang.backend.process.sys.platform", "linux")
+def test_linux_uses_gcc_by_default() -> None:
+    assert default_native_compiler() == "gcc"
 
 
 def test_functions_support_forward_calls_and_argument_order(compile_and_run) -> None:

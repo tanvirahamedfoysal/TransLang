@@ -7,7 +7,7 @@ from importlib import resources
 from pathlib import Path
 
 from translang.backend.codegen import CodeGenerator
-from translang.backend.process import run_native_compiler
+from translang.backend.process import default_native_compiler, run_native_compiler
 from translang.common.errors import CompilerError
 from translang.common.source import SourceFile
 from translang.frontend.lexer import Lexer
@@ -33,7 +33,7 @@ def compile_file(
     input_path: Path,
     *,
     output_path: Path | None = None,
-    compiler: str = "gcc",
+    compiler: str | None = None,
     emit_c: bool = False,
     check_only: bool = False,
 ) -> CompilationResult:
@@ -65,6 +65,7 @@ def compile_file(
         raise CompilerError(
             f"output directory does not exist: {str(destination.parent)!r}"
         )
+    selected_compiler = compiler or default_native_compiler()
 
     temporary_path: Path | None = None
     try:
@@ -85,7 +86,7 @@ def compile_file(
             )
             with resources.as_file(runtime_resource) as runtime_path:
                 run_native_compiler(
-                    compiler,
+                    selected_compiler,
                     generated_path,
                     Path(runtime_path),
                     temporary_path,

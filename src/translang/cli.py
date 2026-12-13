@@ -7,6 +7,7 @@ from typing import Sequence
 
 from translang import __version__
 from translang.backend.compiler import compile_file
+from translang.backend.process import default_native_compiler
 from translang.common.diagnostics import format_diagnostic
 from translang.common.errors import CompilerError
 
@@ -26,8 +27,8 @@ def _argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--compiler",
         choices=("gcc", "clang"),
-        default="gcc",
-        help="native C compiler to use (default: gcc)",
+        default=default_native_compiler(),
+        help="native C compiler to use (default: clang on macOS, gcc otherwise)",
     )
     parser.add_argument(
         "--emit-c",
