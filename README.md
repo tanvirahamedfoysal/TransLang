@@ -507,6 +507,7 @@ Use Python dataclasses to represent expressions and statements. The initial AST 
 - Print statements.
 - If/else statements.
 - While loops.
+- Exclusive and inclusive integer range-based for loops.
 - Break and continue statements.
 - Return statements.
 - Blocks.
@@ -527,6 +528,7 @@ Responsible for semantic analysis and type checking:
 - Validate function calls and arguments.
 - Validate return statements and return types.
 - Validate conditions.
+- Validate integer range endpoints and for-loop bindings.
 - Validate loop-control statements.
 - Verify the required entry point.
 - Detect invalid or unreachable constructs where the language specification requires it.
@@ -578,7 +580,7 @@ Responsibilities:
 - Generate function definitions.
 - Generate variable declarations and assignments.
 - Generate expressions with correct precedence.
-- Generate conditions and loops.
+- Generate conditions, while loops, and integer range loops.
 - Generate return statements.
 - Generate output operations.
 - Generate formatted-string interpolation.
@@ -948,11 +950,20 @@ Constants cannot be reassigned. The semantic analyzer must reject reassignment e
 | `||` | Logical OR |
 | `!` | Logical NOT |
 
-### Assignment operator
+### Assignment operators
 
 | Operator | Description |
 |---|---|
 | `=` | Assignment |
+| `+=` | Add and assign |
+| `-=` | Subtract and assign |
+| `*=` | Multiply and assign |
+| `/=` | Divide and assign |
+| `%=` | Modulo and assign (integers only) |
+
+Compound assignment is available for mutable numeric variables and requires
+matching numeric types. It uses the same overflow and division-by-zero checks
+as the corresponding arithmetic operator.
 
 Example:
 
@@ -966,10 +977,15 @@ fn main() {
     let product: int = a * b;
     let quotient: int = b / a;
 
+    let total: int = sum;
+    total += difference;
+    total *= 2;
+
     print(sum);
     print(difference);
     print(product);
     print(quotient);
+    print(total);
 }
 ```
 
@@ -1065,18 +1081,24 @@ Conditions must evaluate to `bool`. TransLang should not treat arbitrary integer
 
 ## 11. Loops
 
-The initial loop construct is `while`:
+TransLang supports condition-based `while` loops and Rust-style integer range
+loops. `..` excludes the upper bound, while `..=` includes it; the loop
+variable is immutable and scoped to the loop:
 
 ```translang
 fn main() {
-    let i: int = 0;
-
-    while i < 5 {
+    for i in 0..5 {
         print(i);
-        i = i + 1;
+    }
+
+    for i in 5..=7 {
+        print(i);
     }
 }
 ```
+
+Ranges iterate upward by one, and their integer bounds are evaluated once
+before the loop starts.
 
 Loop-control statements:
 
@@ -1812,7 +1834,7 @@ TransLang is intended to evolve beyond a basic C code generator.
 - [ ] More string operations.
 - [ ] Structs.
 - [ ] Enums.
-- [ ] For loops.
+- [x] For loops.
 - [ ] Additional operators.
 - [ ] More return-related capabilities.
 - [ ] Module and import system.

@@ -1,8 +1,9 @@
 fn main() {
-    let index: int = 0;
-
-    while index < 5 {
+    for index in 0..5 {
         print(index);
-        index = index + 1;
+    }
+
+    for index in 5..=7 {
+        print(index);
     }
 }

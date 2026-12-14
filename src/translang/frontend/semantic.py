@@ -130,12 +130,22 @@ class SemanticAnalyzer:
                     statement.span.start,
                 )
             value_type = self._expression(statement.value)
-            self._require_same_type(
-                symbol.value_type,
-                value_type,
-                statement.value,
-                f"assignment to {statement.name!r}",
-            )
+            if statement.operator == "=":
+                self._require_same_type(
+                    symbol.value_type,
+                    value_type,
+                    statement.value,
+                    f"assignment to {statement.name!r}",
+                )
+            else:
+                operation = statement.operator[0]
+                binary = ast.BinaryExpr(
+                    statement.span,
+                    ast.NameExpr(statement.span, statement.name),
+                    operation,
+                    statement.value,
+                )
+                self._binary_type(binary, symbol.value_type, value_type)
             return
 
         if isinstance(statement, ast.ExpressionStmt):
@@ -177,6 +187,32 @@ class SemanticAnalyzer:
             self.loop_depth += 1
             self._statement(statement.body)
             self.loop_depth -= 1
+            return
+
+        if isinstance(statement, ast.ForStmt):
+            start_type = self._expression(statement.start)
+            self._require_same_type(
+                ast.ValueType.INT, start_type, statement.start, "for-loop range start"
+            )
+            end_type = self._expression(statement.end)
+            self._require_same_type(
+                ast.ValueType.INT, end_type, statement.end, "for-loop range end"
+            )
+            previous_scope = self.scope
+            self.scope = Scope(previous_scope)
+            self.scope.define(
+                Symbol(
+                    statement.variable,
+                    ast.ValueType.INT,
+                    False,
+                    SymbolKind.CONSTANT,
+                    statement.span,
+                )
+            )
+            self.loop_depth += 1
+            self._statement(statement.body)
+            self.loop_depth -= 1
+            self.scope = previous_scope
             return
 
         if isinstance(statement, (ast.BreakStmt, ast.ContinueStmt)):

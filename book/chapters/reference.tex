@@ -43,10 +43,18 @@ while count < 10 {
         break;
     }
 }
+
+for index in 0..5 {
+    print(index);
+}
+for index in 5..=7 {
+    print(index);
+}
 \end{lstlisting}
 
 Supported statements are declarations, assignment, \texttt{print}, blocks,
-\texttt{if}/\texttt{else}, \texttt{while}, \texttt{break},
+\texttt{if}/\texttt{else}, \texttt{while}, integer range-based \texttt{for},
+\texttt{break},
 \texttt{continue}, and \texttt{return}.
 
 \section{Types and operators}
@@ -58,6 +66,7 @@ Category & Syntax \\
 \midrule
 Types & \texttt{int}, \texttt{float}, \texttt{string}, \texttt{bool} \\
 Arithmetic & \texttt{+ - * /}; integer remainder: \texttt{\%} \\
+Assignment & \texttt{= += -= *= /=}; integer modulo assignment: \texttt{\%=} \\
 Comparison & \texttt{< <= > >= == !=} \\
 Logical & \texttt{\&\& || !} \\
 Conversions & \texttt{int(number)}, \texttt{float(number)} \\

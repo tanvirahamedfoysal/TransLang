@@ -41,3 +41,8 @@ def test_main_is_required_and_has_a_fixed_signature() -> None:
         analyze("fn helper() -> int { return 1; }")
     with pytest.raises(SemanticError, match="main"):
         analyze("fn main() -> int { return 0; }")
+
+
+def test_compound_remainder_requires_integer_operands() -> None:
+    with pytest.raises(TypeCheckError, match="requires int operands"):
+        analyze("fn main() { let value: float = 4.0; value %= 2.0; }")

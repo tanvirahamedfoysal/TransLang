@@ -110,6 +110,8 @@ class Parser:
             return self._if_statement(self._previous())
         if self._match(TokenKind.WHILE):
             return self._while_statement(self._previous())
+        if self._match(TokenKind.FOR):
+            return self._for_statement(self._previous())
         if self._match(TokenKind.BREAK):
             token = self._previous()
             end = self._expect(TokenKind.SEMICOLON, "expected ';' after 'break'")
@@ -126,7 +128,15 @@ class Parser:
             return self._block()
         if (
             self._check(TokenKind.IDENTIFIER)
-            and self._peek_next().kind is TokenKind.EQUAL
+            and self._peek_next().kind
+            in {
+                TokenKind.EQUAL,
+                TokenKind.PLUS_EQUAL,
+                TokenKind.MINUS_EQUAL,
+                TokenKind.STAR_EQUAL,
+                TokenKind.SLASH_EQUAL,
+                TokenKind.PERCENT_EQUAL,
+            }
         ):
             return self._assignment()
         return self._expression_statement()
@@ -150,13 +160,14 @@ class Parser:
 
     def _assignment(self) -> ast.Assignment:
         name = self._advance()
-        self._advance()
+        operator = self._advance()
         value = self._expression()
         end = self._expect(TokenKind.SEMICOLON, "expected ';' after assignment")
         return ast.Assignment(
             self.source.span(name.span.start.offset, end.span.end.offset),
             name.lexeme,
             value,
+            operator.lexeme,
         )
 
     def _if_statement(self, keyword: Token) -> ast.IfStmt:
@@ -177,6 +188,27 @@ class Parser:
         return ast.WhileStmt(
             self.source.span(keyword.span.start.offset, body.span.end.offset),
             condition,
+            body,
+        )
+
+    def _for_statement(self, keyword: Token) -> ast.ForStmt:
+        variable = self._expect(TokenKind.IDENTIFIER, "expected loop variable")
+        self._expect(TokenKind.IN, "expected 'in' after loop variable")
+        start = self._expression()
+        if self._match(TokenKind.RANGE, TokenKind.RANGE_INCLUSIVE):
+            range_token = self._previous()
+        else:
+            raise TransLangSyntaxError(
+                "expected '..' or '..=' after range start", self._peek().span.start
+            )
+        end = self._expression()
+        body = self._block()
+        return ast.ForStmt(
+            self.source.span(keyword.span.start.offset, body.span.end.offset),
+            variable.lexeme,
+            start,
+            end,
+            range_token.kind is TokenKind.RANGE_INCLUSIVE,
             body,
         )
 

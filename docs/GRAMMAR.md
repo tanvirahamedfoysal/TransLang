@@ -17,6 +17,7 @@ statement           = variable-declaration
                     | expression-statement
                     | if-statement
                     | while-statement
+                    | for-statement
                     | "break", ";"
                     | "continue", ";"
                     | return-statement
@@ -24,10 +25,13 @@ statement           = variable-declaration
 
 variable-declaration = ("let" | "const"), identifier, ":", type,
                        "=", expression, ";" ;
-assignment          = identifier, "=", expression, ";" ;
+assignment          = identifier, ("=" | "+=" | "-=" | "*=" | "/=" | "%="),
+                      expression, ";" ;
 expression-statement = expression, ";" ;
 if-statement        = "if", expression, block, [ "else", block ] ;
 while-statement     = "while", expression, block ;
+for-statement       = "for", identifier, "in", expression,
+                      (".." | "..="), expression, block ;
 return-statement    = "return", [ expression ], ";" ;
 
 expression          = logical-or ;

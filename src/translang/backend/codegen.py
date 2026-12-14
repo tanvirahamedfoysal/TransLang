@@ -106,8 +106,29 @@ class CodeGenerator:
             return
 
         if isinstance(statement, ast.Assignment):
+            variable = self._variable_name(statement.name)
             value = self._expression(statement.value)
-            self._line(f"{self._variable_name(statement.name)} = {value};")
+            if statement.operator == "=":
+                self._line(f"{variable} = {value};")
+                return
+
+            value_type = self._type_of(statement.value)
+            right = self._temporary(value_type, value)
+            operator = statement.operator[0]
+            if value_type is ast.ValueType.INT:
+                helper = {
+                    "+": "tl_i64_add",
+                    "-": "tl_i64_sub",
+                    "*": "tl_i64_mul",
+                    "/": "tl_i64_div",
+                    "%": "tl_i64_mod",
+                }[operator]
+                result = f"{helper}({variable}, {right})"
+            elif operator == "/":
+                result = f"tl_f64_div({variable}, {right})"
+            else:
+                result = f"({variable} {operator} {right})"
+            self._line(f"{variable} = {result};")
             return
 
         if isinstance(statement, ast.ExpressionStmt):
@@ -147,6 +168,36 @@ class CodeGenerator:
             self._line("break;")
             self.indent -= 1
             self._line("}")
+            for child in statement.body.statements:
+                self._statement(child)
+            self.indent -= 1
+            self._line("}")
+            return
+
+        if isinstance(statement, ast.ForStmt):
+            start = self._expression(statement.start)
+            start_value = self._temporary(self._type_of(statement.start), start)
+            end = self._expression(statement.end)
+            end_value = self._temporary(self._type_of(statement.end), end)
+            variable = self._variable_name(statement.variable)
+            if statement.inclusive:
+                done = self._temporary(ast.ValueType.BOOL, "false")
+                condition = f"!{done} && {variable} <= {end_value}"
+                increment = (
+                    f"{done} = ({variable} == {end_value}), "
+                    f"{variable} = {done} ? {variable} : "
+                    f"tl_i64_add({variable}, INT64_C(1))"
+                )
+            else:
+                condition = f"{variable} < {end_value}"
+                increment = (
+                    f"{variable} = tl_i64_add({variable}, INT64_C(1))"
+                )
+            self._line(
+                f"for (int64_t {variable} = {start_value}; "
+                f"{condition}; {increment}) {{"
+            )
+            self.indent += 1
             for child in statement.body.statements:
                 self._statement(child)
             self.indent -= 1

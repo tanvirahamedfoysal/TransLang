@@ -20,6 +20,8 @@ class TokenKind(Enum):
     IF = auto()
     ELSE = auto()
     WHILE = auto()
+    FOR = auto()
+    IN = auto()
     BREAK = auto()
     CONTINUE = auto()
     RETURN = auto()
@@ -27,10 +29,15 @@ class TokenKind(Enum):
     FALSE = auto()
 
     PLUS = auto()
+    PLUS_EQUAL = auto()
     MINUS = auto()
+    MINUS_EQUAL = auto()
     STAR = auto()
+    STAR_EQUAL = auto()
     SLASH = auto()
+    SLASH_EQUAL = auto()
     PERCENT = auto()
+    PERCENT_EQUAL = auto()
     EQUAL = auto()
     EQUAL_EQUAL = auto()
     BANG = auto()
@@ -42,6 +49,8 @@ class TokenKind(Enum):
     AND_AND = auto()
     OR_OR = auto()
     ARROW = auto()
+    RANGE = auto()
+    RANGE_INCLUSIVE = auto()
 
     LEFT_PAREN = auto()
     RIGHT_PAREN = auto()
@@ -59,6 +68,8 @@ KEYWORDS = {
     "if": TokenKind.IF,
     "else": TokenKind.ELSE,
     "while": TokenKind.WHILE,
+    "for": TokenKind.FOR,
+    "in": TokenKind.IN,
     "break": TokenKind.BREAK,
     "continue": TokenKind.CONTINUE,
     "return": TokenKind.RETURN,

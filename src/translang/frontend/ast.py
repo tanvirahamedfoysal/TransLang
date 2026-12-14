@@ -75,6 +75,7 @@ class VariableDecl(Statement):
 class Assignment(Statement):
     name: str
     value: Expr
+    operator: str = "="
 
 
 @dataclass(slots=True)
@@ -92,6 +93,15 @@ class IfStmt(Statement):
 @dataclass(slots=True)
 class WhileStmt(Statement):
     condition: Expr
+    body: Block
+
+
+@dataclass(slots=True)
+class ForStmt(Statement):
+    variable: str
+    start: Expr
+    end: Expr
+    inclusive: bool
     body: Block
 
 

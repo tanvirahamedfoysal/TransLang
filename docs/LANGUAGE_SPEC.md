@@ -36,6 +36,13 @@ const limit: int = 100;
 
 Declarations are visible from their declaration to the end of their lexical scope. Duplicate names in one scope are errors. A nested scope may shadow an outer variable.
 
+Mutable numeric variables support compound assignment with `+=`, `-=`, `*=`,
+`/=`, and `%=`. These apply the corresponding arithmetic operation and store
+the result; `%=` is limited to `int`, just like `%`. Compound assignment
+requires matching numeric operand types and follows the same checked integer
+overflow and division-by-zero behavior as the corresponding arithmetic
+operator. Constants and non-numeric variables cannot use compound assignment.
+
 ## Numeric conversions
 
 Conversions are explicit; assignments, calls, returns, and operators do not insert numeric conversions:
@@ -88,6 +95,6 @@ String literals support `\"`, `\\`, `\n`, `\r`, and `\t`. Newlines cannot occur 
 
 ## Statements and control flow
 
-Supported statements are variable and constant declarations, assignment, `print`, blocks, `if`/`else`, `while`, `break`, `continue`, and `return`.
+Supported statements are variable and constant declarations, assignment, `print`, blocks, `if`/`else`, `while`, range-based `for`, `break`, `continue`, and `return`.
 
-Conditions must be boolean. `break` and `continue` are valid only inside loops. `return` requires a value in non-entry functions and is not allowed in `main`.
+Conditions must be boolean. A `for` loop iterates over an integer range: `start..end` includes `start` and excludes `end`, while `start..=end` includes both endpoints. The range endpoints are evaluated once, from left to right, before iteration. The loop variable is an immutable `int` scoped to the loop body. Ranges iterate upward by one; a range whose start is greater than or equal to its end is empty when exclusive, and a range whose start is greater than its end is empty when inclusive. `break` and `continue` are valid only inside loops. `return` requires a value in non-entry functions and is not allowed in `main`.

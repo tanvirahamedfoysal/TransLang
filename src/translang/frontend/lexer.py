@@ -9,12 +9,22 @@ from translang.frontend.tokens import KEYWORDS, Token, TokenKind
 
 _TWO_CHARACTER_TOKENS = {
     "->": TokenKind.ARROW,
+    "..": TokenKind.RANGE,
+    "+=": TokenKind.PLUS_EQUAL,
+    "-=": TokenKind.MINUS_EQUAL,
+    "*=": TokenKind.STAR_EQUAL,
+    "/=": TokenKind.SLASH_EQUAL,
+    "%=": TokenKind.PERCENT_EQUAL,
     "==": TokenKind.EQUAL_EQUAL,
     "!=": TokenKind.BANG_EQUAL,
     "<=": TokenKind.LESS_EQUAL,
     ">=": TokenKind.GREATER_EQUAL,
     "&&": TokenKind.AND_AND,
     "||": TokenKind.OR_OR,
+}
+
+_THREE_CHARACTER_TOKENS = {
+    "..=": TokenKind.RANGE_INCLUSIVE,
 }
 
 _ONE_CHARACTER_TOKENS = {
@@ -114,6 +124,13 @@ class Lexer:
 
         if char == '"':
             self._scan_string(formatted=False)
+            return
+
+        triple = char + self._peek() + self._peek_next()
+        if triple in _THREE_CHARACTER_TOKENS:
+            self._advance()
+            self._advance()
+            self._add(_THREE_CHARACTER_TOKENS[triple])
             return
 
         pair = char + self._peek()

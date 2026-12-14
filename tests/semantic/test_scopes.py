@@ -29,3 +29,20 @@ def test_duplicate_declaration_and_undefined_name_fail() -> None:
 def test_loop_control_requires_a_loop() -> None:
     with pytest.raises(SemanticError, match="only valid inside a loop"):
         analyze("fn main() { break; }")
+
+
+def test_for_variable_is_immutable_and_scoped_to_loop() -> None:
+    with pytest.raises(SemanticError, match="cannot assign to constant"):
+        analyze("fn main() { for i in 0..3 { i = 2; } }")
+    with pytest.raises(SemanticError, match="undefined variable"):
+        analyze("fn main() { for i in 0..3 { } print(i); }")
+
+
+def test_for_range_endpoints_must_be_integers() -> None:
+    with pytest.raises(SemanticError, match="expected int"):
+        analyze('fn main() { for i in 0.0..3 { print(i); } }')
+
+
+def test_compound_assignment_cannot_modify_a_constant() -> None:
+    with pytest.raises(SemanticError, match="cannot assign to constant"):
+        analyze("fn main() { const value: int = 1; value += 2; }")

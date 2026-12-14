@@ -25,6 +25,12 @@ fn main() {
 Integer division truncates toward zero. Integer remainder has the sign of the
 dividend. Float division by zero is a runtime error.
 
+Mutable numeric variables can use \texttt{+=}, \texttt{-=}, \texttt{*=}, and
+\texttt{/=} to apply an arithmetic operation and store its result. The
+\texttt{\%=} operator is also available for integers. Compound assignments
+require matching numeric types and use the same checked arithmetic behavior
+as their corresponding operators; constants cannot be changed this way.
+
 The comparison operators \texttt{<}, \texttt{<=}, \texttt{>}, and
 \texttt{>=} compare matching numeric types and produce booleans. Equality
 operators \texttt{==} and \texttt{!=} compare values of the same type.
@@ -105,6 +111,25 @@ fn main() {
     }
 }
 \end{lstlisting}
+
+\texttt{for} loops iterate over integer ranges. The \texttt{..} operator
+excludes the upper endpoint, while \texttt{..=} includes it. The loop variable
+is immutable and visible only inside the loop:
+
+\begin{lstlisting}
+fn main() {
+    for index in 0..5 {
+        print(index);
+    }
+    for index in 5..=7 {
+        print(index);
+    }
+}
+\end{lstlisting}
+
+Range endpoints are evaluated once, from left to right, and ranges iterate
+upward by one. An exclusive range is empty when its start is greater than or
+equal to its end; an inclusive range is empty when its start is greater.
 
 \texttt{break} exits the nearest enclosing loop. \texttt{continue} skips to
 the next iteration. Both statements are valid only inside a loop.
